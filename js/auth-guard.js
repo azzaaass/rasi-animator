@@ -11,23 +11,21 @@ const LOGIN_PAGE = new URL("../index.html", import.meta.url).href;
 
 /**
  * Cek apakah sebuah PIN valid & masih dalam rentang aktif.
+ * Satu kode bisa tercatat lebih dari sekali di periode berbeda, jadi semua entrinya dicek:
+ * cukup salah satu periode yang sedang aktif.
  */
 export function validatePin(pin) {
   const today = new Date().setHours(0, 0, 0, 0);
+  const day = (date) => new Date(date).setHours(0, 0, 0, 0);
 
-  for (const item of PIN_LIST) {
-    if (item.code === pin) {
-      const active = new Date(item.active_at).setHours(0, 0, 0, 0);
-      const expired = new Date(item.expires_at).setHours(0, 0, 0, 0);
+  const matches = PIN_LIST.filter((item) => item.code === pin);
+  if (!matches.length) return { ok: false, msg: "PIN tidak ditemukan." };
 
-      if (today < active) return { ok: false, msg: "PIN belum aktif." };
-      if (today > expired) return { ok: false, msg: "PIN sudah kedaluwarsa." };
-
-      return { ok: true };
-    }
+  if (matches.some((item) => day(item.active_at) <= today && today <= day(item.expires_at))) {
+    return { ok: true };
   }
-
-  return { ok: false, msg: "PIN tidak ditemukan." };
+  if (matches.some((item) => today < day(item.active_at))) return { ok: false, msg: "PIN belum aktif." };
+  return { ok: false, msg: "PIN sudah kedaluwarsa." };
 }
 
 /**
