@@ -30,5 +30,33 @@ export const FIRMWARE_LIST = [
         chip: "ESP32-C3",
         file: "rasi_v1.7_rgb_1.3.ino.merged.bin",
         address: 0x0
+    },
+    {
+        name: "Rasi V1.8",
+        board: "esp32", 
+        chip: "ESP32-C3",
+        file: "rasi_v1.8.ino.merged.bin",
+        address: 0x0
+    },
+    {
+        name: "Rasi V1.8 1.3 Inch",
+        board: "esp32", 
+        chip: "ESP32-C3",
+        file: "rasi_v1.8_1.3.ino.merged.bin",
+        address: 0x0
+    },
+    {
+        name: "Rasi RGB V1.8 Rounded",
+        board: "esp32", 
+        chip: "ESP32-C3",
+        file: "rasi_v1.8_rgb_rounded.ino.merged.bin",
+        address: 0x0
+    },
+    {
+        name: "Rasi RGB V1.8 1.8 Inch",
+        board: "esp32", 
+        chip: "ESP32-C3",
+        file: "rasi_v1.8_rgb_1.8.ino.merged.bin",
+        address: 0x0
     }
 ];
