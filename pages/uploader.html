@@ -60,9 +60,9 @@
         Uploader
     </h1>
 
-    <!-- Web Serial hanya ada di browser tertentu dan hanya lewat HTTPS -->
+    <!-- Web Serial / WebUSB hanya ada di browser tertentu dan hanya lewat HTTPS -->
     <p id="unsupportedNotice" class="hidden text-sm text-amber-700 bg-amber-50 border border-amber-100 rounded-xl p-3 mb-4 sm:mb-6">
-        Browser ini belum bisa mengakses port USB. Buka halaman ini dengan Chrome atau Edge di komputer.
+        Browser ini belum bisa mengakses port USB. Buka halaman ini dengan Chrome atau Edge (komputer), atau Chrome di Android.
     </p>
 
     <div class="grid lg:grid-cols-2 gap-4 sm:gap-6 items-start">
@@ -177,6 +177,7 @@ import { FIRMWARE_LIST } from "../js/firmware-list.js";
 import * as esp32 from "../js/flash-esp32.js";
 import * as uno from "../js/flash-uno.js";
 import { SerialMonitor } from "../js/serial-monitor.js";
+import { shouldUseWebUsb, requestUsbPort } from "../js/webusb-serial.js";
 
 // Setiap flasher punya validate(data, fw) dan flash(port, data, fw, { onLog, onProgress }).
 // Tambahkan entri baru di sini (plus <option> di boardSelect) kalau board bertambah.
@@ -208,7 +209,14 @@ const sendInput = document.getElementById("sendInput");
 const lineEndingSelect = document.getElementById("lineEndingSelect");
 const sendBtn = document.getElementById("sendBtn");
 
-const serialSupported = "serial" in navigator;
+// Android: Web Serial hanya menampilkan perangkat Bluetooth, jadi port USB/OTG dibuka lewat WebUSB
+const useWebUsb = shouldUseWebUsb();
+const serialSupported = useWebUsb || "serial" in navigator;
+
+// Harus dipanggil langsung dari klik user
+function requestPort() {
+  return useWebUsb ? requestUsbPort() : navigator.serial.requestPort();
+}
 
 let selected = null;      // { fw, data } yang siap di-upload
 let loadToken = 0;        // Mencegah hasil fetch lama menimpa pilihan terbaru
@@ -355,7 +363,7 @@ async function toggleTerminal() {
   // requestPort harus dipanggil langsung dari klik user
   let port;
   try {
-    port = await navigator.serial.requestPort();
+    port = await requestPort();
   } catch (err) {
     if (err.name !== "NotFoundError") termNotice(describeError(err), "error");
     return;
@@ -468,7 +476,7 @@ async function loadSelectedCode() {
 
 function describeError(err) {
   if (err.name === "NetworkError") {
-    return /open/i.test(err.message)
+    return /open|claim/i.test(err.message)
       ? "Port sedang dipakai aplikasi lain. Tutup Serial Monitor lalu coba lagi."
       : "Koneksi ke board terputus.";
   }
@@ -490,7 +498,7 @@ async function upload() {
   } else {
     // requestPort harus dipanggil langsung dari klik user
     try {
-      port = await navigator.serial.requestPort();
+      port = await requestPort();
     } catch (err) {
       // NotFoundError = dialog port ditutup tanpa memilih
       if (err.name !== "NotFoundError") setStatus(describeError(err), "error");
