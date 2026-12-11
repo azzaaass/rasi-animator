@@ -25,6 +25,13 @@ export const FIRMWARE_LIST = [
         file: "relayfy_arduino.ino.with_bootloader.bin"
     },
     {
+        name: "Polar V1.2",
+        board: "esp32", 
+        chip: "ESP32-C3",
+        file: "polar_v1.2.ino.merged.bin",
+        address: 0x0
+    },
+    {
         name: "Rasi RGB V1.7 1.3 Inch",
         board: "esp32", 
         chip: "ESP32-C3",
