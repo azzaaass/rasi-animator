@@ -75,6 +75,7 @@
                                 class="w-full border border-slate-300 rounded-lg p-2 text-base sm:text-sm disabled:opacity-40
                                        focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition">
                             <option value="esp32" selected>ESP32</option>
+                            <option value="esp8266">ESP8266</option>
                             <option value="uno">Arduino UNO R3</option>
                         </select>
                     </div>
@@ -112,7 +113,7 @@
                     <li>Tutup Serial Monitor di Arduino IDE dan aplikasi lain yang memakai port board. Terminal di halaman ini ditutup otomatis selama upload.</li>
                     <li>Jangan cabut USB atau menutup halaman ini selama upload berjalan.</li>
                     <li>Kalau port tidak muncul, install driver USB board (CH340 atau CP210x).</li>
-                    <li>Kalau ESP32 gagal terhubung, tahan tombol BOOT saat upload dimulai.</li>
+                    <li>Kalau ESP32 / ESP8266 gagal terhubung, tahan tombol BOOT (atau FLASH) saat upload dimulai.</li>
                 </ul>
             </div>
         </div>
@@ -181,7 +182,8 @@ import { shouldUseWebUsb, requestUsbPort } from "../js/webusb-serial.js";
 
 // Setiap flasher punya validate(data, fw) dan flash(port, data, fw, { onLog, onProgress }).
 // Tambahkan entri baru di sini (plus <option> di boardSelect) kalau board bertambah.
-const FLASHERS = { esp32, uno };
+// ESP8266 juga di-upload dengan esptool-js, jadi memakai flasher yang sama dengan ESP32.
+const FLASHERS = { esp32, esp8266: esp32, uno };
 
 const CODE_DIR = "../assets/code/";
 

@@ -1,5 +1,5 @@
 // flash-esp32.js
-// Upload .bin ke ESP32 lewat Web Serial, memakai esptool-js dari Espressif.
+// Upload .bin ke ESP32 / ESP8266 lewat Web Serial, memakai esptool-js dari Espressif.
 
 const BAUD_RATE = 460800; // Esptool mulai dari 115200, lalu naik ke sini setelah terhubung
 
@@ -46,7 +46,7 @@ export async function flash(port, data, fw, { onLog, onProgress }) {
     } catch (err) {
       if (err.name === "NetworkError") throw err;
       onLog(`${err.message}\n`);
-      throw new Error("Gagal terhubung ke ESP32. Coba tahan tombol BOOT saat upload dimulai.");
+      throw new Error("Gagal terhubung ke board. Coba tahan tombol BOOT (atau FLASH) saat upload dimulai.");
     }
 
     const chipName = loader.chip.CHIP_NAME;
